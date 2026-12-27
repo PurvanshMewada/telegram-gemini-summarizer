@@ -6,15 +6,15 @@ Use this page to describe and sell the existing demo. Keep the scope and third-p
 
 **Telegram AI Article Summarizer Bot — Custom Setup**
 
-I can set up a Telegram bot that accepts plain text or supported public article links and returns quick (3-point), standard (5-point) or detailed (8-point) summaries using Google Gemini, with English/Hindi preferences and personal summary history.
+I can set up a Telegram AI assistant that supports natural conversations with recent follow-up context, plus quick (3-point), standard (5-point) or detailed (8-point) article summaries using Google Gemini. It includes English/Hindi preferences, personal summary history and scheduled backups.
 
 **Included**
 - Telegram bot setup and commands.
-- Plain-text summarization.
+- Normal AI chat mode with recent conversation context and `/newchat` reset.\n- Plain-text summarization.
 - Extraction and summarization of supported public HTML article pages.
 - Three summary lengths: 3, 5 or 8 points.
 - English/Hindi output preferences.
-- Personal summary history and clear-history command.
+- Personal summary history and clear-history command.\n- Scheduled SQLite backups with local retention; optional off-site backup to a client-owned S3-compatible bucket.
 - Client-specific welcome/help branding.
 - Basic error handling and webhook security.
 - Deployment to the client's hosting account and handover notes, depending on package.
@@ -31,7 +31,7 @@ Exact deliverables are agreed before work starts. API usage, hosting, subscripti
 
 ## Short outreach DM (under five lines)
 
-Hi! I can build or customize a Telegram AI bot that summarizes text and supported article links into five clear points.
+Hi! I can build or customize a Telegram AI assistant with natural chat, follow-up context and article summarization.
 Here's a live demo: https://t.me/Gemini_Article_Summarizer_Bot
 Source: https://github.com/PurvanshMewada/telegram-gemini-summarizer
 Fixed-price setup starts at ₹2,000 / $25. What features would you need?
@@ -65,7 +65,7 @@ Do not promise support for every website. Some publishers block automated fetchi
 - Everything in Standard.
 - Quick, standard and detailed summary modes.
 - English and Hindi language preferences.
-- Personal history (latest 10 retained) and clear-history command.
+- Personal history (latest 10 retained) and clear-history command.\n- Conversational AI mode with recent context and `/newchat` reset.\n- Scheduled local database backups; optional off-site backups using the client's own storage bucket.
 - Custom welcome/help text and bot branding.
 - Deployment assistance, source code and handover guide.
 - One agreed revision round.
@@ -86,7 +86,7 @@ Before handover:
 - Test at least one supported public article URL.
 - Confirm each selected summary mode returns the correct number of points.
 - Confirm language preferences, history retrieval and clear-history work.
-- Confirm persistent storage is configured for the SQLite database.
+- Confirm persistent storage is configured for both the SQLite database and local backup directory.\n- If off-site backup is part of the order, test upload to the client's S3-compatible bucket and agree its lifecycle/retention policy.
 - Confirm errors are understandable for unsupported or blocked pages.
 - Give the client source/deployment instructions and list any known limitations.
 
@@ -106,4 +106,4 @@ Do not promise a fixed delivery time until the requested scope and access are cl
 - Public HTML article pages only; publisher blocks, redirects, login walls, PDFs and JavaScript-rendered pages may not work.
 - Gemini free-tier quotas, availability and model access vary and can change.
 - Hosting providers may impose usage limits or charges. No unlimited or permanently free hosting/API usage is promised.
-- The current lightweight SQLite design is for a single small instance, not high-volume multi-replica service. Persistent storage is required to retain preferences and history across redeploys.
+- The current lightweight SQLite design is for a single small instance, not high-volume multi-replica service. Persistent storage is required for the database and local backups. Off-site backup requires a client-owned S3-compatible bucket and may incur storage charges; it is not enabled by default.
