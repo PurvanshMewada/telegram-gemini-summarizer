@@ -28,3 +28,35 @@ def test_prune_removes_only_expired_snapshots(tmp_path):
     assert not old.exists()
     assert recent.exists()
     assert unrelated.exists()
+
+
+def test_prune_s3_backups_deletes_only_expired_objects():
+    from datetime import datetime, timedelta, timezone
+
+    expired_time = datetime.now(timezone.utc) - timedelta(days=9)
+    recent_time = datetime.now(timezone.utc) - timedelta(days=2)
+
+    class FakePaginator:
+        def paginate(self, **kwargs):
+            assert kwargs == {"Bucket": "client-bucket", "Prefix": "telegram-bot-backups/"}
+            return [{"Contents": [
+                {"Key": "telegram-bot-backups/old.sqlite3", "LastModified": expired_time},
+                {"Key": "telegram-bot-backups/recent.sqlite3", "LastModified": recent_time},
+            ]}]
+
+    class FakeS3:
+        deleted = None
+
+        def get_paginator(self, operation):
+            assert operation == "list_objects_v2"
+            return FakePaginator()
+
+        def delete_objects(self, **kwargs):
+            self.deleted = kwargs
+
+    client = FakeS3()
+    backup.prune_s3_backups(client, "client-bucket", retention_days=7)
+    assert client.deleted == {
+        "Bucket": "client-bucket",
+        "Delete": {"Objects": [{"Key": "telegram-bot-backups/old.sqlite3"}]},
+    }
