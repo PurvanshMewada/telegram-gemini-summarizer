@@ -403,6 +403,7 @@ def format_telegram_html(message: str) -> str:
     rendered = []
     in_code_block = False
     def inline(value: str) -> str:
+        value = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|>])", r"\1", value)
         value = html.escape(value, quote=False)
         value = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", value)
         value = re.sub(r"__(.+?)__", r"<b>\1</b>", value)
