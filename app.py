@@ -1,4 +1,5 @@
 import asyncio
+import html
 import ipaddress
 import json
 import logging
@@ -169,7 +170,7 @@ async def chat_with_gemini(user_id: int, user_text: str) -> str:
         if not candidates:
             raise UserFacingError("The AI did not return a reply. Please try again.")
         parts = candidates[0].get("content", {}).get("parts", [])
-        answer = "\\n".join(part.get("text", "") for part in parts).strip()
+        answer = "\n".join(part.get("text", "") for part in parts).strip()
         if not answer:
             raise UserFacingError("The AI returned an empty reply. Please try again.")
         save_conversation_message(user_id, "user", user_text)
@@ -397,14 +398,53 @@ async def telegram_call(method: str, payload: dict):
         raise RuntimeError("Telegram service is temporarily unavailable.") from None
 
 
+def format_telegram_html(message: str) -> str:
+    """Convert common AI Markdown into safe, readable Telegram HTML."""
+    rendered = []
+    in_code_block = False
+    def inline(value: str) -> str:
+        value = html.escape(value, quote=False)
+        value = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", value)
+        value = re.sub(r"__(.+?)__", r"<b>\1</b>", value)
+        value = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<i>\1</i>", value)
+        value = re.sub(r"(?<!_)_([^_\n]+)_(?!_)", r"<i>\1</i>", value)
+        value = re.sub(r"~~(.+?)~~", r"<s>\1</s>", value)
+        value = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", r'<a href="\2">\1</a>', value)
+        return value
+    for line in message.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        if line.strip().startswith("```"):
+            rendered.append("</code></pre>" if in_code_block else "<pre><code>")
+            in_code_block = not in_code_block
+        elif in_code_block:
+            rendered.append(html.escape(line, quote=False))
+        else:
+            heading = re.match(r"^\s{0,3}#{1,6}\s+(.+)$", line)
+            bullet = re.match(r"^\s*[-*+]\s+(.+)$", line)
+            numbered = re.match(r"^\s*(\d+)[.)]\s+(.+)$", line)
+            quote = re.match(r"^\s*>\s?(.*)$", line)
+            if heading: rendered.append("<b>" + inline(heading.group(1)) + "</b>")
+            elif bullet: rendered.append("• " + inline(bullet.group(1)))
+            elif numbered: rendered.append(numbered.group(1) + ". " + inline(numbered.group(2)))
+            elif quote: rendered.append("│ " + inline(quote.group(1)))
+            else: rendered.append(inline(line))
+    if in_code_block: rendered.append("</code></pre>")
+    return "\n".join(rendered).strip()
+
 async def send_message(chat_id: int, text: str):
-    for offset in range(0, len(text), 3900):
+    formatted = format_telegram_html(text)
+    chunks, current, current_length = [], [], 0
+    for line in formatted.split("\n"):
+        if current and current_length + len(line) + 1 > 3900:
+            chunks.append("\n".join(current))
+            current, current_length = [], 0
+        current.append(line)
+        current_length += len(line) + 1
+    if current: chunks.append("\n".join(current))
+    for chunk in chunks or [" "]:
         await telegram_call("sendMessage", {
-            "chat_id": chat_id,
-            "text": text[offset:offset + 3900],
+            "chat_id": chat_id, "text": chunk, "parse_mode": "HTML",
             "disable_web_page_preview": True,
         })
-
 
 def claim_update(update_id: int) -> bool:
     with db_connect() as connection:
