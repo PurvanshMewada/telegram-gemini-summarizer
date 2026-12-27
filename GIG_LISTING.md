@@ -12,14 +12,14 @@ Telegram Bot, Gemini API, Python Bot, AI Chatbot, Article Summarizer
 ## Gig description
 Need a Telegram bot that saves time by turning long text and article links into clear summaries?
 
-I will build a custom Python Telegram bot integrated with Google's Gemini API. Users can send text or a public article URL and receive a concise five-point summary directly in Telegram.
+I will build a custom Python Telegram AI assistant integrated with Google's Gemini API. Users can chat naturally with follow-up context or switch to article summarization for text and supported public URLs.
 
 ### What is included
 - Telegram bot setup and webhook integration
 - Gemini API integration using your own API key
 - Text summarization
 - Public HTML article link extraction
-- Five-bullet summary format
+- Normal AI conversation mode with recent follow-up context\n- Quick, standard and detailed article summaries
 - Environment-variable based secret handling
 - Error handling and basic request protection
 - Source code and setup instructions
@@ -59,7 +59,7 @@ I will build a custom Python Telegram bot integrated with Google's Gemini API. U
 - Custom prompt and response formatting
 - Branding and welcome/help messages
 - Three summary styles and English/Hindi output
-- Personal history and clear-history commands
+- Personal summary history and clear-history commands\n- Normal AI chat mode, follow-up context and /newchat reset\n- Scheduled local database backups; optional off-site backup setup using the client's own storage bucket
 - Client branding and welcome/help customization
 - Deployment support and setup handover
 - One agreed revision round
@@ -94,4 +94,4 @@ The ₹5,000 package is intended for a small client-ready deployment and include
 - Deployment assistance to the client's hosting account.
 - Source code, setup documentation and one revision round.
 
-The client supplies and owns the Telegram, Gemini and hosting accounts. Hosting and API charges are not included. Website extraction cannot be guaranteed for every publisher. Persistent storage must be configured for reliable history. Anything outside this scope is quoted separately.
+The client supplies and owns the Telegram, Gemini and hosting accounts. Hosting and API charges are not included. Website extraction cannot be guaranteed for every publisher. Persistent storage must be configured for reliable history and local backup snapshots. Off-site backups require a client-owned S3-compatible bucket and may have storage charges. Anything outside this scope is quoted separately.
