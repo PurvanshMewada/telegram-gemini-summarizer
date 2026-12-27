@@ -1,28 +1,88 @@
-# Telegram Gemini Article Summarizer
+# Telegram AI Article Summarizer
 
-A Python Telegram bot that accepts plain text or a public HTML article URL and returns exactly five concise bullet points using the Gemini API.
+A customizable Telegram bot that turns plain text and supported public article links into concise, five-point AI summaries.
+
+**Live demo:** [@Gemini_Article_Summarizer_Bot](https://t.me/Gemini_Article_Summarizer_Bot)  
+**Source code:** https://github.com/PurvanshMewada/telegram-gemini-summarizer
+
+## What it does
+
+1. A user sends a text passage or a public article URL in Telegram.
+2. The bot extracts readable text from supported HTML pages.
+3. Gemini creates exactly five concise points.
+4. The bot sends the summary back in the Telegram chat.
 
 ## Features
 
-- Telegram webhook integration with secret-token verification.
-- Plain-text and public HTML article summarization.
-- Gemini API integration with configurable model.
-- Bounded input and article download size.
-- HTTP timeouts, friendly errors and basic per-user cooldown.
-- SQLite update deduplication that survives process restarts.
-- Health endpoint for hosting platforms.
-- Environment-variable configuration; no secrets committed.
+- Telegram bot with `/start` and `/help` commands.
+- Plain-text and supported public HTML article summarization.
+- Five-point summaries designed to preserve important facts and figures.
+- Gemini model configurable through environment variables.
+- Webhook secret verification.
+- Input and download size limits, request timeouts and per-user cooldown.
+- SQLite update deduplication for a single-instance deployment.
+- Friendly error messages and health endpoint.
+- No API keys or bot tokens stored in source code.
 
-## Requirements
+## Freelance setup packages
+
+These are fixed-scope starting packages. Final scope is confirmed in writing before work begins.
+
+| Package | Price | Includes |
+|---|---:|---|
+| Starter | ₹2,000 / US$25 | Configure the existing Telegram summarizer for one client, connect their Telegram bot and Gemini API key, and test text + supported article URLs. |
+| Standard | ₹3,000 / US$35 | Starter, plus agreed branding/text changes, deployment to the client's hosting account, and setup handover notes. |
+| Advanced | ₹4,000 / US$50 | Standard, plus up to two small agreed bot customizations (for example, output style or an additional command) and a handover guide. |
+
+**Not included unless separately agreed:** paid API usage, hosting bills, ongoing maintenance, high-volume processing, custom dashboards, login-protected sites, PDF extraction, or third-party subscriptions.
+
+## Live demo
+
+Open [@Gemini_Article_Summarizer_Bot](https://t.me/Gemini_Article_Summarizer_Bot) and send:
+- `/start`
+- A short text passage
+- A public article URL
+
+The demo is a shared demonstration instance. Do not send confidential, personal, copyrighted bulk, or sensitive material.
+
+## Important operating limits
+
+- Article links must be publicly accessible HTML pages. Some publishers block automated requests, require login, render content with JavaScript, or provide too little readable text. In those cases, users can paste the article text.
+- PDFs, private pages and login-protected content are not supported by the current version.
+- Gemini free-tier availability, quotas, model access and rate limits vary by account and can change. There is no unlimited-usage guarantee.
+- Hosting providers can impose usage limits or charges. The client should review their provider's current plan and billing controls.
+- This project is a lightweight starting point, not a claim of enterprise-grade or high-volume production readiness.
+
+## Client-owned accounts and costs
+
+For a client deployment, the client supplies and controls:
+- A Telegram bot token created with [@BotFather](https://t.me/BotFather).
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+- Their hosting account and any required billing or usage settings.
+
+Never send API keys or bot tokens in public messages, GitHub issues, or source code. Configure them as private environment variables in the client's hosting dashboard. The client is responsible for third-party service terms, quotas and charges.
+
+## Technical stack
 
 - Python 3.12+
-- A Telegram bot token from [@BotFather](https://t.me/BotFather)
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey)
-- A public HTTPS deployment URL for Telegram webhooks
+- FastAPI
+- Telegram Bot API (webhook)
+- Google Gemini API
+- HTTPX
+- BeautifulSoup
+- SQLite
 
-Gemini free-tier eligibility and quotas vary by model, account and region. This project does not guarantee unlimited free usage. Hosting providers can also charge for compute, storage or bandwidth. Verify current plan limits before deployment.
+## Self-hosting
 
-## Local setup
+### Requirements
+
+- Python 3.12+
+- Telegram bot token
+- Telegram webhook secret (1-256 characters: letters, numbers, `_` or `-`)
+- Gemini API key
+- Public HTTPS URL for the webhook
+
+### Local setup
 
 ```bash
 python -m venv .venv
@@ -31,7 +91,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Fill in `.env`, then run:
+Set the required values in `.env`, then run:
 
 ```bash
 set -a
@@ -42,50 +102,58 @@ uvicorn app:app --reload --port 8000
 
 Health check: `http://localhost:8000/health`
 
-Telegram requires a publicly reachable HTTPS webhook, so local testing of incoming Telegram messages requires a secure tunnel or a deployed service.
+Telegram webhooks require a publicly reachable HTTPS endpoint. Local incoming-message testing therefore needs a secure tunnel or deployed service.
 
-## Railway deployment
+### Railway deployment
 
-1. Push this folder to a GitHub repository.
-2. In Railway, create a project and deploy from that GitHub repository.
-3. Add these Railway variables:
+1. Import the GitHub repository into the client's Railway account.
+2. Add these private service variables:
    - `TELEGRAM_BOT_TOKEN`
-   - `TELEGRAM_WEBHOOK_SECRET` (1-256 characters: letters, numbers, `_` or `-`)
+   - `TELEGRAM_WEBHOOK_SECRET`
    - `GEMINI_API_KEY`
-   - `GEMINI_MODEL` (choose a model available to your API project)
-4. Generate a public HTTPS domain.
-5. Set `PUBLIC_BASE_URL` locally to that domain and run `python set_webhook.py`, or call Telegram's `setWebhook` API with:
-   - URL: `https://YOUR-DOMAIN/telegram/webhook`
-   - `secret_token`: same value as `TELEGRAM_WEBHOOK_SECRET`
-6. Open the bot in Telegram and send `/start`.
+   - `GEMINI_MODEL` (optional; select a model available to the client's API project)
+3. Generate a public HTTPS domain.
+4. Register `https://YOUR-DOMAIN/telegram/webhook` as the Telegram webhook, using the same value as `TELEGRAM_WEBHOOK_SECRET` for Telegram's `secret_token`.
+5. Open the bot in Telegram and test `/start`, plain text and a supported public article URL.
 
-Railway's plan and usage rules change. Confirm the current Free plan and your account's spending settings before deploying. Do not assume a service is permanently free or always-on.
+Review the hosting provider's current pricing, usage limits and billing controls before deployment. Do not assume any plan is permanently free or always-on.
 
 ## Environment variables
 
 | Variable | Required | Description |
 |---|---|---|
-| `TELEGRAM_BOT_TOKEN` | Yes | BotFather token |
-| `TELEGRAM_WEBHOOK_SECRET` | Yes | Telegram webhook secret |
+| `TELEGRAM_BOT_TOKEN` | Yes | Token from BotFather |
+| `TELEGRAM_WEBHOOK_SECRET` | Yes | Telegram webhook verification secret |
 | `GEMINI_API_KEY` | Yes | Google AI Studio API key |
-| `GEMINI_MODEL` | No | Defaults to `gemini-2.5-flash` |
-| `DATABASE_PATH` | No | Defaults to `bot_state.sqlite3` |
-| `MAX_INPUT_CHARS` | No | Defaults to 12,000 |
-| `LOG_LEVEL` | No | Defaults to `INFO` |
+| `GEMINI_MODEL` | No | Model name; current code default is `gemini-3.5-flash-lite` |
+| `DATABASE_PATH` | No | SQLite path; defaults to `bot_state.sqlite3` |
+| `MAX_INPUT_CHARS` | No | Maximum input length; defaults to 12,000 |
+| `LOG_LEVEL` | No | Logging level; defaults to `INFO` |
 
-## Run tests
+## Tests
+
+Run:
 
 ```bash
 pytest -q
 ```
 
-Tests use mocks and do not call Telegram or Gemini.
+The automated tests use mocks and do not consume Telegram or Gemini API quota.
 
-## Limitations and production hardening
+## Production considerations
 
-- SQLite is appropriate for a single small instance. Use persistent storage for the database; ephemeral files can be lost on redeploy/restart.
-- Run one replica when using SQLite. Multi-replica deployments need a shared database and distributed idempotency/rate limiting.
-- The article fetcher rejects private IP resolutions and redirects, but DNS can change between validation and connection. For a public production service, add network-level egress controls or a fetch proxy that pins validated destination IPs.
-- Some sites block bots, require login, render content with JavaScript, or expose little article text. Users can paste the text instead.
-- The webhook processes updates inline. For higher traffic, move work to a durable queue and acknowledge webhooks quickly.
-- This demo is not intended for confidential documents or high-volume commercial workloads without further privacy, security, monitoring and reliability review.
+- SQLite is suitable for one small application instance. Use persistent storage; ephemeral files can be lost on redeploy or restart.
+- Keep a single replica when using SQLite. Multiple replicas require shared storage and distributed idempotency/rate limiting.
+- The fetcher blocks private IP destinations and redirects, but robust public deployment should add network-level egress controls or a fetch proxy that pins validated destination IPs.
+- The webhook currently processes updates inline. Higher-traffic use should move work to a durable queue and acknowledge webhooks quickly.
+- Before handling sensitive or confidential material, conduct a privacy, security, retention and compliance review.
+
+## Customization
+
+The bot can be adapted with agreed changes such as:
+- Different summary length or tone.
+- Custom welcome/help messages and bot branding.
+- Additional Telegram commands.
+- Client-specific output formatting.
+
+Custom work is scoped and quoted before implementation. No third-party API, hosting plan or ongoing cost is included by default.
