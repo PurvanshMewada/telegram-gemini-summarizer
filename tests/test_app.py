@@ -74,3 +74,26 @@ def test_exactly_five_bullets_parser_logic():
     output = "\n".join(f"- Point {i}" for i in range(1, 6))
     bullets = [line.strip() for line in output.splitlines() if line.strip()]
     assert len(bullets) == 5
+
+
+
+def test_user_preferences_are_independent(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "prefs.sqlite3"))
+    assert app.get_preferences(11) == ("standard", "English")
+    app.set_preference(11, "summary_style", "detailed")
+    app.set_preference(11, "language", "Hindi")
+    assert app.get_preferences(11) == ("detailed", "Hindi")
+    assert app.get_preferences(12) == ("standard", "English")
+
+
+def test_summary_history_is_limited_and_clearable(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "history.sqlite3"))
+    for index in range(12):
+        app.save_summary(21, f"Summary {index}")
+    history = app.get_history(21)
+    assert len(history) == 5
+    assert history[0][1] == "Summary 11"
+    assert history[-1][1] == "Summary 7"
+    assert app.get_history(22) == []
+    app.clear_history(21)
+    assert app.get_history(21) == []
