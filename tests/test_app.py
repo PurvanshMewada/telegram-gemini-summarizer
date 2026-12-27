@@ -14,6 +14,7 @@ import app
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "test.sqlite3"))
+    monkeypatch.setattr(app, "BACKUP_DIR", str(tmp_path / "backups"))
     monkeypatch.setattr(app, "WEBHOOK_SECRET", "test_secret_123")
     monkeypatch.setattr(app, "BOT_TOKEN", "test-token")
     monkeypatch.setattr(app, "GEMINI_API_KEY", "test-key")
