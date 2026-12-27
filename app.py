@@ -518,7 +518,10 @@ async def process_message(message: dict):
             "• /detailed — 8 expanded points\n"
             "• /hindi or /english — choose summary language\n"
             "• /history — show your last 5 summaries\n"
-            "• /clearhistory — delete your saved summaries\n\n"
+            "• /clearhistory — delete your saved summaries\n"
+            "• /chat — switch to normal AI conversation\n"
+            "• /summary — switch to article summarizing\n"
+            "• /newchat — clear your conversation context\n\n"
             "PDFs, login-protected pages and some publisher-blocked sites aren't supported. "
             "You can paste article text when a link cannot be read."
             )
