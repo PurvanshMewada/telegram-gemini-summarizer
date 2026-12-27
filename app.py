@@ -14,6 +14,7 @@ import httpx
 from bs4 import BeautifulSoup
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
+from backup import backup_loop
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 # HTTPX INFO logs include full request URLs. Telegram URLs contain the bot token.
@@ -27,6 +28,7 @@ WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 DATABASE_PATH = os.getenv("DATABASE_PATH", "bot_state.sqlite3")
+BACKUP_DIR = os.getenv("BACKUP_DIR", "backups")
 MAX_INPUT_CHARS = int(os.getenv("MAX_INPUT_CHARS", "12000"))
 MAX_DOWNLOAD_BYTES = 1_500_000
 MAX_PAGE_SECONDS = 15
@@ -500,7 +502,7 @@ async def process_message(message: dict):
                 f"👋 Welcome to {BOT_BRAND_NAME}!\n\n"
                 "Send me article text or a public article URL and I'll turn it into a clear summary.\n\n"
                 "Choose your defaults:\n/short · /standard · /detailed\n/hindi · /english\n\n"
-                "Use /chat for normal AI conversations, or /summary for article summarizing.\\n"
+                "Use /chat for normal AI conversations, or /summary for article summarizing.\n"
                 "Use /history to revisit your last five summaries. Type /help for all commands."
             )
         )
@@ -605,7 +607,13 @@ async def process_message(message: dict):
 async def lifespan(_app: FastAPI):
     validate_config()
     db_connect().close()
+    backup_task = asyncio.create_task(backup_loop(DATABASE_PATH, BACKUP_DIR))
     yield
+    backup_task.cancel()
+    try:
+        await backup_task
+    except asyncio.CancelledError:
+        pass
 
 
 app = FastAPI(title="Telegram Gemini Article Summarizer", version="1.0.0", lifespan=lifespan)
