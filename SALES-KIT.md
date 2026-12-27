@@ -6,13 +6,16 @@ Use this page to describe and sell the existing demo. Keep the scope and third-p
 
 **Telegram AI Article Summarizer Bot — Custom Setup**
 
-I can set up a Telegram bot that accepts plain text or supported public article links and returns concise five-point summaries using Google Gemini.
+I can set up a Telegram bot that accepts plain text or supported public article links and returns quick (3-point), standard (5-point) or detailed (8-point) summaries using Google Gemini, with English/Hindi preferences and personal summary history.
 
 **Included**
 - Telegram bot setup and commands.
 - Plain-text summarization.
 - Extraction and summarization of supported public HTML article pages.
-- Five-point summary formatting.
+- Three summary lengths: 3, 5 or 8 points.
+- English/Hindi output preferences.
+- Personal summary history and clear-history command.
+- Client-specific welcome/help branding.
 - Basic error handling and webhook security.
 - Deployment to the client's hosting account and handover notes, depending on package.
 
@@ -20,9 +23,9 @@ I can set up a Telegram bot that accepts plain text or supported public article 
 **Code:** https://github.com/PurvanshMewada/telegram-gemini-summarizer
 
 **Starting fixed prices**
-- Starter — ₹2,000 / US$25.
-- Standard — ₹3,000 / US$35.
-- Advanced — ₹4,000 / US$50.
+- Starter — ₹2,000.
+- Standard — ₹3,500.
+- Client-ready — ₹5,000.
 
 Exact deliverables are agreed before work starts. API usage, hosting, subscriptions, maintenance and paid services are not included. The client owns and supplies their API keys and hosting account. Free-tier quotas and hosting availability are not guaranteed.
 
@@ -58,10 +61,14 @@ Do not promise support for every website. Some publishers block automated fetchi
 - Deploy in the client's hosting account.
 - Provide setup and handover notes.
 
-### Advanced — ₹4,000 / US$50
+### Client-ready — ₹5,000
 - Everything in Standard.
-- Up to two small, clearly specified customizations.
-- Additional handover notes and a final text-based walkthrough.
+- Quick, standard and detailed summary modes.
+- English and Hindi language preferences.
+- Personal history (latest 10 retained) and clear-history command.
+- Custom welcome/help text and bot branding.
+- Deployment assistance, source code and handover guide.
+- One agreed revision round.
 
 Large features, additional platforms, dashboards, databases, queues, complex scraping, maintenance and ongoing support require a separate written quote.
 
@@ -77,7 +84,9 @@ Before handover:
 - Test /start and /help.
 - Test a short text input.
 - Test at least one supported public article URL.
-- Confirm exactly five summary points are returned.
+- Confirm each selected summary mode returns the correct number of points.
+- Confirm language preferences, history retrieval and clear-history work.
+- Confirm persistent storage is configured for the SQLite database.
 - Confirm errors are understandable for unsupported or blocked pages.
 - Give the client source/deployment instructions and list any known limitations.
 
@@ -97,4 +106,4 @@ Do not promise a fixed delivery time until the requested scope and access are cl
 - Public HTML article pages only; publisher blocks, redirects, login walls, PDFs and JavaScript-rendered pages may not work.
 - Gemini free-tier quotas, availability and model access vary and can change.
 - Hosting providers may impose usage limits or charges. No unlimited or permanently free hosting/API usage is promised.
-- The current lightweight SQLite design is for a single small instance, not high-volume multi-replica service.
+- The current lightweight SQLite design is for a single small instance, not high-volume multi-replica service. Persistent storage is required to retain preferences and history across redeploys.

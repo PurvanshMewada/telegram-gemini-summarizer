@@ -1,6 +1,6 @@
 # Telegram AI Article Summarizer
 
-A customizable Telegram bot that turns plain text and supported public article links into concise, five-point AI summaries.
+A customizable Telegram AI article assistant that summarizes text and supported public article links in quick, standard or detailed formats, with English/Hindi preferences and personal summary history.
 
 **Live demo:** [@Gemini_Article_Summarizer_Bot](https://t.me/Gemini_Article_Summarizer_Bot)  
 **Source code:** https://github.com/PurvanshMewada/telegram-gemini-summarizer
@@ -9,14 +9,17 @@ A customizable Telegram bot that turns plain text and supported public article l
 
 1. A user sends a text passage or a public article URL in Telegram.
 2. The bot extracts readable text from supported HTML pages.
-3. Gemini creates exactly five concise points.
-4. The bot sends the summary back in the Telegram chat.
+3. Gemini creates a 3-, 5- or 8-point summary in the user's selected language.
+4. The bot saves the user's latest summaries and sends the result back in Telegram.
 
 ## Features
 
 - Telegram bot with `/start` and `/help` commands.
 - Plain-text and supported public HTML article summarization.
-- Five-point summaries designed to preserve important facts and figures.
+- Quick (3-point), standard (5-point) and detailed (8-point) summaries.
+- English and Hindi output preferences, saved per Telegram user.
+- Personal summary history: latest five can be viewed; up to ten are retained per user.
+- `/clearhistory` command to delete a user's saved summaries.
 - Gemini model configurable through environment variables.
 - Webhook secret verification.
 - Input and download size limits, request timeouts and per-user cooldown.
@@ -32,7 +35,7 @@ These are fixed-scope starting packages. Final scope is confirmed in writing bef
 |---|---:|---|
 | Starter | ₹2,000 / US$25 | Configure the existing Telegram summarizer for one client, connect their Telegram bot and Gemini API key, and test text + supported article URLs. |
 | Standard | ₹3,000 / US$35 | Starter, plus agreed branding/text changes, deployment to the client's hosting account, and setup handover notes. |
-| Advanced | ₹4,000 / US$50 | Standard, plus up to two small agreed bot customizations (for example, output style or an additional command) and a handover guide. |
+| Client-ready | ₹5,000 / custom quote | Branded bot, all three summary styles, English/Hindi preferences, personal history, deployment assistance, source code, handover guide and one revision round. |
 
 **Not included unless separately agreed:** paid API usage, hosting bills, ongoing maintenance, high-volume processing, custom dashboards, login-protected sites, PDF extraction, or third-party subscriptions.
 
@@ -44,6 +47,10 @@ Open [@Gemini_Article_Summarizer_Bot](https://t.me/Gemini_Article_Summarizer_Bot
 - A public article URL
 
 The demo is a shared demonstration instance. Do not send confidential, personal, copyrighted bulk, or sensitive material.
+
+## Persistent storage requirement
+
+Summary history and user preferences are stored in SQLite. For a deployed client instance, attach a persistent volume and set `DATABASE_PATH` to a file on that volume (for example `/data/bot_state.sqlite3`). Keep a single application replica when using SQLite. Without persistent storage, history and preferences may be lost when the hosting platform replaces the container.
 
 ## Important operating limits
 
