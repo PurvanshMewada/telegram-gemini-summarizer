@@ -123,3 +123,13 @@ def test_chat_mode_and_conversation_context_are_user_scoped(tmp_path, monkeypatc
     assert app.get_conversation(32) == []
     app.clear_conversation(31)
     assert app.get_conversation(31) == []
+
+
+def test_conversation_context_is_bounded_to_latest_24_messages(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "bounded-chat.sqlite3"))
+    for index in range(30):
+        app.save_conversation_message(41, "user" if index % 2 == 0 else "model", f"message-{index}")
+    history = app.get_conversation(41, limit=50)
+    assert len(history) == 24
+    assert history[0][1] == "message-6"
+    assert history[-1][1] == "message-29"
