@@ -7,7 +7,7 @@ I will build a custom Telegram AI chatbot using Gemini API
 Programming & Tech → Chatbots (choose the closest available category on your marketplace)
 
 ## Search tags
-Telegram Bot, Gemini API, Python Bot, AI Chatbot, API Integration
+Telegram Bot, Gemini API, Python Bot, AI Chatbot, Article Summarizer
 
 ## Gig description
 Need a Telegram bot that saves time by turning long text and article links into clear summaries?
@@ -54,12 +54,14 @@ I will build a custom Python Telegram bot integrated with Google's Gemini API. U
 - Error handling
 - Deployment assistance
 
-### Premium — Customized AI Bot
+### Premium — Client-Ready Article Assistant (Suggested quote: ₹5,000)
 - Everything in Standard
 - Custom prompt and response formatting
 - Branding and welcome/help messages
-- Basic usage controls
-- Deployment support
+- Three summary styles and English/Hindi output
+- Personal history and clear-history commands
+- Client branding and welcome/help customization
+- Deployment support and setup handover
 - One agreed revision round
 
 ## FAQ
@@ -78,3 +80,18 @@ No. Third-party API quotas and hosting plans have limits and can change. I do no
 
 ## Before publishing
 Do not claim this project is already deployed, client-tested, or production-proven. First run the tests, deploy a live demo, test the Telegram bot end-to-end, and add screenshots or a short screen recording to your portfolio.
+
+
+## ₹5,000 fixed-scope offer
+
+The ₹5,000 package is intended for a small client-ready deployment and includes:
+- One customized Telegram bot instance.
+- Text and supported public HTML article URL summarization.
+- Quick (3-point), standard (5-point) and detailed (8-point) summary modes.
+- English and Hindi output preferences.
+- Personal history for the latest 10 summaries, with a command to view the latest five and clear history.
+- Client-specific bot name/welcome/help text and basic response formatting.
+- Deployment assistance to the client's hosting account.
+- Source code, setup documentation and one revision round.
+
+The client supplies and owns the Telegram, Gemini and hosting accounts. Hosting and API charges are not included. Website extraction cannot be guaranteed for every publisher. Persistent storage must be configured for reliable history. Anything outside this scope is quoted separately.
