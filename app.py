@@ -413,6 +413,7 @@ def format_telegram_html(message: str) -> str:
         value = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)", r'<a href="\2">\1</a>', value)
         return value
     for line in message.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        line = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|>])", r"\1", line)
         if line.strip().startswith("```"):
             rendered.append("</code></pre>" if in_code_block else "<pre><code>")
             in_code_block = not in_code_block
