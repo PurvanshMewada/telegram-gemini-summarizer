@@ -153,7 +153,7 @@ def test_telegram_formatter_escapes_untrusted_html():
     assert "&lt;script&gt;" in result
 
 def test_telegram_formatter_removes_markdown_escape_slashes():
-    result = app.format_telegram_html(r"\\# Heading\n\\*\\*Important\\*\\*\n\\- item")
+    result = app.format_telegram_html("\\# Heading\n\\*\\*Important\\*\\*\n\\- item")
     assert "<b>Heading</b>" in result
     assert "<b>Important</b>" in result
     assert "• item" in result
