@@ -97,3 +97,15 @@ def test_summary_history_is_limited_and_clearable(tmp_path, monkeypatch):
     assert app.get_history(22) == []
     app.clear_history(21)
     assert app.get_history(21) == []
+
+
+
+def test_jsonld_article_body_is_preferred():
+    html = """<html><head>
+    <script type="application/ld+json">
+    {"@type":"NewsArticle","articleBody":"This is a structured article body with enough text to pass the minimum length check. It contains a headline, context, facts and details that a summarizer can use."}
+    </script></head><body><article>Fallback text.</article></body></html>"""
+    soup = app.BeautifulSoup(html, "html.parser")
+    result = app.extract_jsonld_article(soup)
+    assert result.startswith("This is a structured article body")
+    assert len(result) >= 100
