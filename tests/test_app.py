@@ -158,3 +158,15 @@ def test_telegram_formatter_removes_markdown_escape_slashes():
     assert "<b>Important</b>" in result
     assert "• item" in result
     assert r"\\*" not in result
+
+
+
+def test_chat_response_styles_have_distinct_length_guidance():
+    short, short_tokens = app.chat_style_instruction("short")
+    standard, standard_tokens = app.chat_style_instruction("standard")
+    detailed, detailed_tokens = app.chat_style_instruction("detailed")
+    assert "briefly and directly" in short
+    assert "balanced" in standard
+    assert "thorough" in detailed
+    assert short_tokens < standard_tokens < detailed_tokens
+    assert app.chat_style_instruction("unknown") == app.chat_style_instruction("standard")
