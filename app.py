@@ -395,9 +395,9 @@ async def process_message(message: dict):
             WELCOME_MESSAGE or (
                 f"👋 Welcome to {BOT_BRAND_NAME}!\n\n"
                 "Send me article text or a public article URL and I'll turn it into a clear summary.\n\n"
+                "Choose your defaults:\n/short · /standard · /detailed\n/hindi · /english\n\n"
+                "Use /history to revisit your last five summaries. Type /help for all commands."
             )
-            "Choose your defaults:\n/short · /standard · /detailed\n/hindi · /english\n\n"
-            "Use /history to revisit your last five summaries. Type /help for all commands."
         )
         return
     if command == "/help":
