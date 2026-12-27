@@ -14,6 +14,7 @@ import app
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "test.sqlite3"))
+    monkeypatch.setattr(app, "BACKUP_DIR", str(tmp_path / "backups"))
     monkeypatch.setattr(app, "WEBHOOK_SECRET", "test_secret_123")
     monkeypatch.setattr(app, "BOT_TOKEN", "test-token")
     monkeypatch.setattr(app, "GEMINI_API_KEY", "test-key")
@@ -109,3 +110,26 @@ def test_jsonld_article_body_is_preferred():
     result = app.extract_jsonld_article(soup)
     assert result.startswith("This is a structured article body")
     assert len(result) >= 100
+
+
+def test_chat_mode_and_conversation_context_are_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "chat.sqlite3"))
+    assert app.get_chat_mode(31) == "summary"
+    app.set_chat_mode(31, "chat")
+    assert app.get_chat_mode(31) == "chat"
+    app.save_conversation_message(31, "user", "Hello")
+    app.save_conversation_message(31, "model", "Hi there")
+    assert app.get_conversation(31) == [("user", "Hello"), ("model", "Hi there")]
+    assert app.get_conversation(32) == []
+    app.clear_conversation(31)
+    assert app.get_conversation(31) == []
+
+
+def test_conversation_context_is_bounded_to_latest_24_messages(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "bounded-chat.sqlite3"))
+    for index in range(30):
+        app.save_conversation_message(41, "user" if index % 2 == 0 else "model", f"message-{index}")
+    history = app.get_conversation(41, limit=50)
+    assert len(history) == 24
+    assert history[0][1] == "message-6"
+    assert history[-1][1] == "message-29"
