@@ -109,3 +109,16 @@ def test_jsonld_article_body_is_preferred():
     result = app.extract_jsonld_article(soup)
     assert result.startswith("This is a structured article body")
     assert len(result) >= 100
+
+
+def test_chat_mode_and_conversation_context_are_user_scoped(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "chat.sqlite3"))
+    assert app.get_chat_mode(31) == "summary"
+    app.set_chat_mode(31, "chat")
+    assert app.get_chat_mode(31) == "chat"
+    app.save_conversation_message(31, "user", "Hello")
+    app.save_conversation_message(31, "model", "Hi there")
+    assert app.get_conversation(31) == [("user", "Hello"), ("model", "Hi there")]
+    assert app.get_conversation(32) == []
+    app.clear_conversation(31)
+    assert app.get_conversation(31) == []
