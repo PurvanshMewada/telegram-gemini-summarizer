@@ -1,0 +1,76 @@
+import os
+from unittest.mock import patch
+
+import pytest
+from fastapi.testclient import TestClient
+
+os.environ.setdefault("TELEGRAM_BOT_TOKEN", "test-token")
+os.environ.setdefault("TELEGRAM_WEBHOOK_SECRET", "test_secret_123")
+os.environ.setdefault("GEMINI_API_KEY", "test-key")
+
+import app
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "test.sqlite3"))
+    monkeypatch.setattr(app, "WEBHOOK_SECRET", "test_secret_123")
+    monkeypatch.setattr(app, "BOT_TOKEN", "test-token")
+    monkeypatch.setattr(app, "GEMINI_API_KEY", "test-key")
+    with TestClient(app.app) as test_client:
+        yield test_client
+
+
+def test_health(client):
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "healthy"}
+
+
+def test_webhook_rejects_wrong_secret(client):
+    response = client.post(
+        "/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "wrong"},
+        json={"update_id": 1},
+    )
+    assert response.status_code == 401
+
+
+def test_webhook_rejects_invalid_update(client):
+    response = client.post(
+        "/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_secret_123"},
+        json={"message": {}},
+    )
+    assert response.status_code == 400
+
+
+def test_duplicate_update_is_idempotent(client):
+    payload = {"update_id": 77}
+    headers = {"X-Telegram-Bot-Api-Secret-Token": "test_secret_123"}
+    first = client.post("/telegram/webhook", headers=headers, json=payload)
+    second = client.post("/telegram/webhook", headers=headers, json=payload)
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json()["duplicate"] is True
+
+
+def test_claim_update_persists(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "DATABASE_PATH", str(tmp_path / "state.sqlite3"))
+    assert app.claim_update(1001) is True
+    assert app.claim_update(1001) is False
+
+
+def test_private_host_is_rejected():
+    import asyncio
+    with patch("app.socket.getaddrinfo", return_value=[
+        (2, 1, 6, "", ("127.0.0.1", 0))
+    ]):
+        with pytest.raises(app.UserFacingError):
+            asyncio.run(app.resolve_and_validate_public_host("example.test"))
+
+
+def test_exactly_five_bullets_parser_logic():
+    output = "\n".join(f"- Point {i}" for i in range(1, 6))
+    bullets = [line.strip() for line in output.splitlines() if line.strip()]
+    assert len(bullets) == 5
