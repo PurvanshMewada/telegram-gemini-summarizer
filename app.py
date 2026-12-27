@@ -31,6 +31,9 @@ MAX_INPUT_CHARS = int(os.getenv("MAX_INPUT_CHARS", "12000"))
 MAX_DOWNLOAD_BYTES = 1_500_000
 MAX_PAGE_SECONDS = 15
 COOLDOWN_SECONDS = 5
+BOT_BRAND_NAME = os.getenv("BOT_BRAND_NAME", "AI Article Summarizer").strip()[:64]
+WELCOME_MESSAGE = os.getenv("WELCOME_MESSAGE", "").strip()
+HELP_MESSAGE = os.getenv("HELP_MESSAGE", "").strip()
 
 if not re.fullmatch(r"[A-Za-z0-9_-]{1,256}", WEBHOOK_SECRET or ""):
     # Validate on startup instead of import, so tests can import the module.
@@ -107,6 +110,35 @@ async def resolve_and_validate_public_host(hostname: str):
             raise UserFacingError("Private or internal network URLs are not allowed.")
 
 
+def extract_jsonld_article(soup: BeautifulSoup) -> str:
+    """Read articleBody from common JSON-LD Article/NewsArticle metadata."""
+    bodies = []
+
+    def visit(value):
+        if isinstance(value, dict):
+            body = value.get("articleBody")
+            if isinstance(body, str) and len(body.strip()) >= 100:
+                bodies.append(body.strip())
+            for child in value.values():
+                if isinstance(child, (dict, list)):
+                    visit(child)
+        elif isinstance(value, list):
+            for child in value:
+                visit(child)
+
+    for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
+        raw = script.string or script.get_text()
+        if not raw:
+            continue
+        try:
+            visit(json.loads(raw))
+        except (ValueError, TypeError):
+            continue
+    if not bodies:
+        return ""
+    return " ".join(max(bodies, key=len).split())
+
+
 async def extract_article(url: str) -> str:
     parsed = urlsplit(url)
     if parsed.scheme not in {"http", "https"} or not parsed.hostname:
@@ -153,6 +185,9 @@ async def extract_article(url: str) -> str:
         raise UserFacingError("Could not download that article. Try pasting its text instead.") from exc
 
     soup = BeautifulSoup(html, "html.parser")
+    structured_body = extract_jsonld_article(soup)
+    if structured_body:
+        return structured_body[:MAX_INPUT_CHARS]
     for tag in soup(["script", "style", "nav", "footer", "header", "aside", "noscript", "form"]):
         tag.decompose()
     root = soup.find("article") or soup.find("main") or soup.body or soup
@@ -357,8 +392,10 @@ async def process_message(message: dict):
     if command == "/start":
         await send_message(
             chat_id,
-            "👋 Welcome to your AI Article Summarizer!\n\n"
-            "Send me article text or a public article URL and I'll turn it into a clear summary.\n\n"
+            WELCOME_MESSAGE or (
+                f"👋 Welcome to {BOT_BRAND_NAME}!\n\n"
+                "Send me article text or a public article URL and I'll turn it into a clear summary.\n\n"
+            )
             "Choose your defaults:\n/short · /standard · /detailed\n/hindi · /english\n\n"
             "Use /history to revisit your last five summaries. Type /help for all commands."
         )
@@ -366,6 +403,7 @@ async def process_message(message: dict):
     if command == "/help":
         await send_message(
             chat_id,
+            HELP_MESSAGE or (
             "📚 HOW TO USE\n"
             "• Send text or a public HTML article URL.\n"
             "• /short — 3 quick points\n"
@@ -376,6 +414,7 @@ async def process_message(message: dict):
             "• /clearhistory — delete your saved summaries\n\n"
             "PDFs, login-protected pages and some publisher-blocked sites aren't supported. "
             "You can paste article text when a link cannot be read."
+            )
         )
         return
     if command in {"/short", "/standard", "/detailed"}:
