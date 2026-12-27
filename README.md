@@ -1,6 +1,6 @@
 # Telegram AI Article Summarizer
 
-A customizable Telegram AI article assistant that summarizes text and supported public article links in quick, standard or detailed formats, with English/Hindi preferences and personal summary history.
+A customizable Telegram AI assistant with conversational chat, article summarization, English/Hindi preferences, personal history and scheduled database backups.
 
 **Live demo:** [@Gemini_Article_Summarizer_Bot](https://t.me/Gemini_Article_Summarizer_Bot)  
 **Source code:** https://github.com/PurvanshMewada/telegram-gemini-summarizer
@@ -15,10 +15,10 @@ A customizable Telegram AI article assistant that summarizes text and supported 
 ## Features
 
 - Telegram bot with `/start` and `/help` commands.
-- Plain-text and supported public HTML article summarization.
+- Normal conversational AI chat with follow-up context (`/chat`).\n- Switch back to article summarization with `/summary`; `/summarize TEXT` forces a one-off summary.\n- `/newchat` clears the recent conversation context.\n- Plain-text and supported public HTML article summarization.
 - Quick (3-point), standard (5-point) and detailed (8-point) summaries.
 - English and Hindi output preferences, saved per Telegram user.
-- Personal summary history: latest five can be viewed; up to ten are retained per user.
+- Personal summary history: latest five can be viewed; up to ten are retained per user.\n- Scheduled SQLite snapshots: immediate snapshot at startup, then every 24 hours by default, with seven-day local retention.\n- Optional off-site copies to a client-owned S3-compatible bucket.
 - `/clearhistory` command to delete a user's saved summaries.
 - Gemini model configurable through environment variables.
 - Webhook secret verification.
@@ -50,7 +50,7 @@ The demo is a shared demonstration instance. Do not send confidential, personal,
 
 ## Persistent storage requirement
 
-Summary history and user preferences are stored in SQLite. For a deployed client instance, attach a persistent volume and set `DATABASE_PATH` to a file on that volume (for example `/data/bot_state.sqlite3`). Keep a single application replica when using SQLite. Without persistent storage, history and preferences may be lost when the hosting platform replaces the container.
+Summary history, preferences and chat context are stored in SQLite. Attach a persistent volume and set `DATABASE_PATH=/data/bot_state.sqlite3` and `BACKUP_DIR=/data/backups`. The scheduled job snapshots SQLite immediately at startup and every 24 hours by default, keeping seven days of local snapshots. **The backup folder must be on persistent storage.** Local snapshots on an ephemeral filesystem can disappear with the container and are not a disaster-recovery backup. For off-site backups, configure the optional S3-compatible settings below using a bucket owned by the client. Keep a single application replica when using SQLite. No bucket is created and no cloud-storage charges are incurred automatically.
 
 ## Important operating limits
 
@@ -133,7 +133,7 @@ Review the hosting provider's current pricing, usage limits and billing controls
 | `TELEGRAM_WEBHOOK_SECRET` | Yes | Telegram webhook verification secret |
 | `GEMINI_API_KEY` | Yes | Google AI Studio API key |
 | `GEMINI_MODEL` | No | Model name; current code default is `gemini-3.5-flash-lite` |
-| `DATABASE_PATH` | No | SQLite path; defaults to `bot_state.sqlite3` |
+| `DATABASE_PATH` | No | SQLite path; defaults to `bot_state.sqlite3`; set it on a persistent volume |\n| `BACKUP_DIR` | No | Local backup folder; defaults to `backups`; set it on persistent storage |\n| `BACKUP_INTERVAL_SECONDS` | No | Backup interval; defaults to 86400 (24 hours) |\n| `BACKUP_RETENTION_DAYS` | No | Local snapshot retention; defaults to 7 days |\n| `BACKUP_S3_BUCKET` | No | Optional client-owned S3-compatible bucket name |\n| `BACKUP_S3_ENDPOINT_URL` | No | Optional S3-compatible endpoint (leave blank for AWS S3) |\n| `BACKUP_S3_REGION` | No | S3 region; defaults to `auto` |\n| `BACKUP_S3_ACCESS_KEY_ID` | No | Optional off-site backup access key |\n| `BACKUP_S3_SECRET_ACCESS_KEY` | No | Optional off-site backup secret |
 | `MAX_INPUT_CHARS` | No | Maximum input length; defaults to 12,000 |
 | `LOG_LEVEL` | No | Logging level; defaults to `INFO` |
 
@@ -149,7 +149,7 @@ The automated tests use mocks and do not consume Telegram or Gemini API quota.
 
 ## Production considerations
 
-- SQLite is suitable for one small application instance. Use persistent storage; ephemeral files can be lost on redeploy or restart.
+- SQLite is suitable for one small application instance. Use persistent storage for both the database and local backup directory. Configure an S3-compatible destination for off-site disaster recovery.
 - Keep a single replica when using SQLite. Multiple replicas require shared storage and distributed idempotency/rate limiting.
 - The fetcher blocks private IP destinations and redirects, but robust public deployment should add network-level egress controls or a fetch proxy that pins validated destination IPs.
 - The webhook currently processes updates inline. Higher-traffic use should move work to a durable queue and acknowledge webhooks quickly.
