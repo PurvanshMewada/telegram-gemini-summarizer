@@ -133,3 +133,21 @@ def test_conversation_context_is_bounded_to_latest_24_messages(tmp_path, monkeyp
     assert len(history) == 24
     assert history[0][1] == "message-6"
     assert history[-1][1] == "message-29"
+
+def test_telegram_formatter_converts_markdown_to_clean_html():
+    result = app.format_telegram_html(
+        "# Project update\n\n**Status:** Ready\n- First item\n- Second item\nSee [the docs](https://example.com)."
+    )
+    assert "<b>Project update</b>" in result
+    assert "<b>Status:</b> Ready" in result
+    assert "• First item" in result
+    assert "• Second item" in result
+    assert '<a href="https://example.com">the docs</a>' in result
+    assert "##" not in result
+    assert "**" not in result
+
+
+def test_telegram_formatter_escapes_untrusted_html():
+    result = app.format_telegram_html("Hello <script>alert(1)</script>")
+    assert "<script>" not in result
+    assert "&lt;script&gt;" in result
