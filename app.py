@@ -16,12 +16,16 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
+# HTTPX INFO logs include full request URLs. Telegram URLs contain the bot token.
+# Disable transport request logging so credentials cannot leak into Railway logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 log = logging.getLogger("article-bot")
 
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 DATABASE_PATH = os.getenv("DATABASE_PATH", "bot_state.sqlite3")
 MAX_INPUT_CHARS = int(os.getenv("MAX_INPUT_CHARS", "12000"))
 MAX_DOWNLOAD_BYTES = 1_500_000
@@ -204,8 +208,9 @@ async def telegram_call(method: str, payload: dict):
                 raise RuntimeError("Telegram API returned an unsuccessful response.")
             return result.get("result")
     except httpx.HTTPError as exc:
-        log.exception("Telegram API call failed: %s", method)
-        raise RuntimeError("Telegram service is temporarily unavailable.") from exc
+        # Do not log or chain HTTPX exceptions: their request URL contains BOT_TOKEN.
+        log.warning("Telegram API call failed (%s): %s", method, type(exc).__name__)
+        raise RuntimeError("Telegram service is temporarily unavailable.") from None
 
 
 async def send_message(chat_id: int, text: str):
