@@ -49,21 +49,37 @@ def prune_local_backups(backup_dir: str, retention_days: int = BACKUP_RETENTION_
             log.warning("Could not prune an expired backup file")
 
 
-def upload_s3(path: str):
+def create_s3_client():
     import boto3
-    bucket = os.environ["BACKUP_S3_BUCKET"]
-    region = os.getenv("BACKUP_S3_REGION", "auto")
-    endpoint = os.getenv("BACKUP_S3_ENDPOINT_URL") or None
-    client = boto3.client(
+    return boto3.client(
         "s3",
-        endpoint_url=endpoint,
-        region_name=region,
+        endpoint_url=os.getenv("BACKUP_S3_ENDPOINT_URL") or None,
+        region_name=os.getenv("BACKUP_S3_REGION", "auto"),
         aws_access_key_id=os.environ["BACKUP_S3_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["BACKUP_S3_SECRET_ACCESS_KEY"],
     )
+
+
+def prune_s3_backups(client, bucket: str, retention_days: int = BACKUP_RETENTION_DAYS):
+    cutoff = time.time() - retention_days * 86400
+    paginator = client.get_paginator("list_objects_v2")
+    expired = []
+    for page in paginator.paginate(Bucket=bucket, Prefix="telegram-bot-backups/"):
+        for item in page.get("Contents", []):
+            modified = item.get("LastModified")
+            if modified and modified.timestamp() < cutoff:
+                expired.append({"Key": item["Key"]})
+    for offset in range(0, len(expired), 1000):
+        client.delete_objects(Bucket=bucket, Delete={"Objects": expired[offset:offset + 1000]})
+
+
+def upload_s3(path: str):
+    bucket = os.environ["BACKUP_S3_BUCKET"]
+    client = create_s3_client()
     key = "telegram-bot-backups/" + Path(path).name
-    client.upload_file(path, bucket, key, ExtraArgs={"ServerSideEncryption": "AES256"})
-    log.info("Off-site backup uploaded to configured object storage")
+    client.upload_file(path, bucket, key)
+    prune_s3_backups(client, bucket)
+    log.info("Off-site backup uploaded; expired snapshots pruned")
 
 
 async def backup_once(database_path: str, backup_dir: str):
